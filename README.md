@@ -20,7 +20,7 @@
 
 ### 🔒 امنیت و محدودیت
 
-کلید فقط در تنظیمات سرور نگه داشته می‌شود. مسیر REST عمومی است چون بازدیدکنندگان باید بتوانند هوا را ببینند؛ کش و محدودیت ۳۰ درخواست جدید در ۱۰ دقیقه برای هر IP مصرف API را کاهش می‌دهد. سرویس خارجی، اتصال اینترنت و کلید معتبر لازم‌اند؛ محدودیت نرخ یا قطعی OpenWeatherMap می‌تواند نتیجه را تحت تأثیر قرار دهد.
+کلید فقط در تنظیمات سرور نگه داشته می‌شود. مسیر REST عمومی است چون بازدیدکنندگان باید بتوانند هوا را ببینند؛ کش و محدودیت تقریبی درخواست‌های بدون کش مصرف API را کاهش می‌دهد. شمارنده برای هر `REMOTE_ADDR` پس از هر درخواست پذیرفته‌شده دوباره با اعتبار ۱۰ دقیقه ذخیره می‌شود؛ پس از رسیدن به ۳۰ درخواست، درخواست‌های بدون کش تا انقضای شمارنده با خطای 429 رد می‌شوند. این شمارنده مبتنی بر transient وردپرس است و افزایش آن اتمی نیست؛ بنابراین در درخواست‌های هم‌زمان یا در صورت حذف زودهنگام کش، تضمین سخت‌گیرانه‌ای برای سقف مصرف نیست. پشت CDN یا پراکسی ممکن است چند بازدیدکننده IP مشترک داشته باشند. برای سایت پرترافیک، محدودیت نرخ و سهمیهٔ سراسری را در لایهٔ سرور یا سرویس‌دهندهٔ API نیز اعمال کنید. سرویس خارجی، اتصال اینترنت و کلید معتبر لازم‌اند؛ محدودیت نرخ یا قطعی OpenWeatherMap می‌تواند نتیجه را تحت تأثیر قرار دهد.
 
 ### 👤 پدیدآورنده
 
@@ -48,7 +48,7 @@ Place the files under `wp-content/plugins/weather-wizard/`, activate the plugin,
 
 ### 🔒 Security and limitations
 
-The key stays in server-side settings. The REST route is public so visitors can load weather; caching and a 30-uncached-request-per-10-minute per-IP limit reduce API consumption. The external service, internet access, and valid key are still required.
+The key stays in server-side settings. The REST route is public so visitors can load weather; caching and a best-effort per-IP counter reduce API consumption. Each accepted uncached request refreshes the counter's ten-minute expiration; once the counter reaches 30, further uncached requests receive HTTP 429 until it expires. This is not a fixed ten-minute window. WordPress transient increments are not atomic and transients may expire early, so this is not a strict quota under concurrent traffic. Behind a reverse proxy or CDN, multiple visitors may share the same `REMOTE_ADDR`. For high-traffic sites, enforce additional rate limits and an overall quota at the server or API-provider layer. The external service, internet access, and valid key are still required.
 
 ### 👤 Author
 
